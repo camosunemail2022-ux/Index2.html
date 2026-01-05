@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/framer-motion/dist/framer-motion.umd.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex justify-center p-4">
+<div id="root" class="w-full max-w-md"></div>
+
+<script>
+const { useState, useEffect } = React;
+const { motion } = window['framer-motion'];
+
+function App() {
+  const [capacity, setCapacity] = useState("low");
+  const [kidWeek, setKidWeek] = useState(true);
+  const [showEndMessage, setShowEndMessage] = useState(false);
+
+  const survivalTasks = [
+    "Wash 5 dishes",
+    "Collect trash into one bag",
+    "Put clothes into category piles",
+    "Clear one surface",
+    "Sit and breathe for 60 seconds"
+  ];
+  const connectionTasks = [
+    "10-minute no-phone time with my son",
+    "Ask my son one curious question",
+    "Read one page together",
+    "Hug for 20 seconds",
+    "Tell my son one thing I appreciate about him"
+  ];
+  const mentalHealthTasks = [
+    "Step outside for 2 minutes",
+    "Drink a glass of water",
+    "Name one feeling without fixing it",
+    "Stretch shoulders and neck",
+    "Text someone safe or kind"
+  ];
+  const movementTasks = [
+    "Walk for 5 minutes",
+    "Do 10 squats or wall sits",
+    "Stretch legs for 2 minutes",
+    "Dance to one song",
+    "Stand and move arms for 60 seconds"
+  ];
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowEndMessage(true), 1000*60*60*20);
+    return () => clearTimeout(timer);
+  }, []);
+
+  function randomItem(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  return React.createElement("div", {className:"grid gap-4 w-full"},
+    React.createElement(motion.h1, {initial:{opacity:0}, animate:{opacity:1}, className:"text-2xl font-bold text-center"}, "FocusFlow — Gentle Life Mode"),
+
+    React.createElement("div", {className:"bg-white p-4 rounded-2xl shadow flex justify-between items-center"},
+      React.createElement("span", {className:"font-semibold"}, "Kid Week"),
+      React.createElement("button", {
+        className:`px-4 py-1 rounded ${kidWeek ? "bg-blue-500 text-white" : "border"}`,
+        onClick: () => setKidWeek(!kidWeek)
+      }, kidWeek ? "ON" : "OFF")
+    ),
+
+    React.createElement("div", {className:"bg-white p-4 rounded-2xl shadow grid gap-2 text-center"},
+      React.createElement("p", {className:"font-semibold"}, "What capacity do you have today?"),
+      React.createElement("div", {className:"flex justify-center gap-2 mt-2"},
+        ["survival","low","medium"].map(level =>
+          React.createElement("button", {
+            key: level,
+            className:`px-4 py-1 rounded ${capacity===level?"bg-blue-500 text-white":"border"}`,
+            onClick: () => setCapacity(level)
+          }, level==="survival"?"🪫 Survival":level==="low"?"🔋 Low":"⚡ Medium")
+        )
+      ),
+      React.createElement("p", {className:"text-sm text-gray-500 mt-1"}, "Expectations auto-adjust")
+    ),
+
+    capacity==="survival" && React.createElement("div", {className:"bg-white p-4 rounded-2xl shadow"},
+      React.createElement("p", {className:"font-semibold"}, "Just stop the mountain:"),
+      survivalTasks.map(task => React.createElement("div",{key:task,className:"flex items-center gap-2"},
+        React.createElement("input",{type:"checkbox"}), task
+      ))
+    ),
+
+    React.createElement("div", {className:"bg-white p-4 rounded-2xl shadow grid gap-2"},
+      React.createElement("p",{className:"font-semibold text-center"}, "Choose one tiny thing:"),
+      React.createElement("button",{className:"border p-2 rounded"}, randomItem(mentalHealthTasks)),
+      React.createElement("button",{className:"border p-2 rounded"}, randomItem(movementTasks)),
+      React.createElement("button",{className:"border p-2 rounded"}, randomItem(connectionTasks))
+    ),
+
+    React.createElement("div",{className:"bg-white p-4 rounded-2xl shadow text-center"},
+      React.createElement("p",{className:"text-sm text-gray-500"},"Bare minimum still counts. Categorizing laundry = done.")
+    ),
+
+    showEndMessage && React.createElement("div",{className:"bg-emerald-50 p-4 rounded-2xl shadow text-center mt-2"},
+      React.createElement("p",{className:"font-semibold"},"You did enough today."),
+      React.createElement("p",{className:"text-sm text-gray-600"},"Showing up in small ways still matters — especially on hard days.")
+    )
+  )
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
